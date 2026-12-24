@@ -86,16 +86,32 @@ Policy(
 ```
 Load one from JSON with `Policy.from_file("policy.json")`.
 
-## Pairs with
-
-- [**Quarantyne**](https://github.com/DM-WebSoft-LLP/quarantyne) - a deeper prompt-injection firewall; point MCP Shield's result scanning at it for stronger coverage.
-- [**GroundRAG**](https://github.com/DM-WebSoft-LLP/groundrag) - grounded, cited answers that refuse when the documents do not cover a question.
-
-Together: DM WebSoft's **production-safety suite for AI**.
 
 ## Honest limits
 
 This is a **policy and signature** layer, not a sandbox. v0.1 governs client-initiated `tools/call` over the stdio transport; it does not sandbox the server process, inspect every server-initiated message type, or stop an adaptive attacker who already controls the server. Use it as part of defense-in-depth: least-privilege tools, human approval for high-risk actions, and egress controls still matter.
+
+## The suite
+
+Part of DM WebSoft's **production-safety pods for AI**:
+
+| Pod | What it does |
+|---|---|
+| 📌 [GroundRAG](https://github.com/DM-WebSoft-LLP/groundrag) | Grounded, cited RAG that refuses when the answer is not in your documents |
+| 🛡️ [Quarantyne](https://github.com/DM-WebSoft-LLP/quarantyne) | A prompt-injection firewall for untrusted content |
+| 🧾 [MCP Shield](https://github.com/DM-WebSoft-LLP/mcp-shield) | A governance gateway for MCP servers |
+| ⚡ [lmbrake](https://github.com/DM-WebSoft-LLP/lmbrake) | A semantic cache that cuts LLM cost and latency |
+| 🔒 [piiguard](https://github.com/DM-WebSoft-LLP/piiguard) | Detect and redact PII before it reaches an LLM |
+
+## Using MCP Shield in your project? Add the badge
+
+Paste this into your README so others can find it:
+
+```markdown
+[![Guarded by MCP Shield](https://img.shields.io/badge/guarded%20by-MCP%20Shield-6c7bff)](https://github.com/DM-WebSoft-LLP/mcp-shield)
+```
+
+[![Guarded by MCP Shield](https://img.shields.io/badge/guarded%20by-MCP%20Shield-6c7bff)](https://github.com/DM-WebSoft-LLP/mcp-shield)
 
 ## Built by DM WebSoft
 
