@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+from collections import Counter
 from typing import Any, Dict, List, Tuple
 
 from . import mock_server
@@ -85,6 +87,33 @@ def _run(server_cmd: List[str], allow_high_risk: bool, block_flagged: bool, audi
             sink.close()
 
 
+def _report(path: str) -> int:
+    try:
+        with open(path, encoding="utf-8") as fh:
+            records = [json.loads(line) for line in fh if line.strip()]
+    except OSError as exc:
+        print(f"could not read {path}: {exc}", file=sys.stderr)
+        return 2
+
+    decisions = Counter(r.get("decision", "") for r in records)
+    tools = Counter(r.get("tool", "") for r in records if r.get("tool"))
+    flagged = [r for r in records if r.get("flags")]
+
+    print(f"MCP Shield - audit report for {path}\n" + "=" * 50)
+    print(f"  records          {len(records)}")
+    print("  decisions:")
+    for name, count in decisions.most_common():
+        print(f"    {name or '(none)':10} {count}")
+    print("  tools called:")
+    for name, count in tools.most_common(10):
+        print(f"    {name:20} {count}")
+    if flagged:
+        print(f"  flagged results  {len(flagged)}")
+        for r in flagged[:10]:
+            print(f"    {r.get('tool', '?')}: {', '.join(r.get('flags', []))}")
+    return 0
+
+
 def main(argv: "list[str] | None" = None) -> int:
     parser = argparse.ArgumentParser(prog="mcp-shield",
                                      description="A governance gateway for MCP servers.")
@@ -99,6 +128,8 @@ def main(argv: "list[str] | None" = None) -> int:
     runp.add_argument("--audit-file", default="", help="append a JSONL audit log here")
     runp.add_argument("server", nargs=argparse.REMAINDER,
                       help="the MCP server command, after a -- separator")
+    repp = sub.add_parser("report", help="Summarize a JSONL audit log.")
+    repp.add_argument("file", help="path to a JSONL audit log written by `run --audit-file`")
     args = parser.parse_args(argv)
 
     if args.command == "eval":
@@ -106,6 +137,8 @@ def main(argv: "list[str] | None" = None) -> int:
     elif args.command == "run":
         cmd = args.server[1:] if args.server and args.server[0] == "--" else args.server
         return _run(cmd, args.allow_high_risk, args.block_flagged, args.audit_file)
+    elif args.command == "report":
+        return _report(args.file)
     else:
         _demo()
     return 0

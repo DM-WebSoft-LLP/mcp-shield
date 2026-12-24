@@ -12,7 +12,7 @@ from .policy import Policy
 from .scan import scan_result, scan_text
 from .types import ALLOW, APPROVE, DENY, AuditRecord, Decision
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "ALLOW",

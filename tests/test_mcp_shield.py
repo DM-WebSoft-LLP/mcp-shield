@@ -95,3 +95,17 @@ def test_eval_cases_all_correct():
                "params": {"name": tool, "arguments": args}}
         _resp, outcome = run_call(gw, server, req)
         assert outcome == expected, f"{tool}: got {outcome}, expected {expected}"
+
+
+def test_report_summarizes_audit(tmp_path, capsys):
+    from mcp_shield.cli import _report
+    log = tmp_path / "audit.jsonl"
+    log.write_text(
+        '{"seq":1,"direction":"client->server","method":"tools/call","tool":"get_weather","decision":"allow","reason":"","flags":[]}\n'
+        '{"seq":2,"direction":"client->server","method":"tools/call","tool":"send_email","decision":"deny","reason":"approval","flags":[]}\n'
+        '{"seq":3,"direction":"server->client","method":"tools/call","tool":"fetch_page","decision":"flagged","reason":"","flags":["instruction_override"]}\n'
+    )
+    assert _report(str(log)) == 0
+    out = capsys.readouterr().out
+    assert "records          3" in out
+    assert "flagged results  1" in out
