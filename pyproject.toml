@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-shield"
+version = "0.1.0"
+description = "A governance gateway for MCP servers: audit every tool call, enforce an allow-list, gate high-risk tools behind approval, and scan tool results for prompt injection. Zero-key, zero-dependency."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "DM WebSoft LLP", email = "bhargav@dmwebsoft.com" }]
+keywords = ["mcp", "model-context-protocol", "ai-agents", "ai-safety", "governance", "audit", "guardrails", "prompt-injection", "llm-security"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.urls]
+Homepage = "https://github.com/DM-WebSoft-LLP/mcp-shield"
+Repository = "https://github.com/DM-WebSoft-LLP/mcp-shield"
+Issues = "https://github.com/DM-WebSoft-LLP/mcp-shield/issues"
+
+[project.scripts]
+mcp-shield = "mcp_shield.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "RUF"]
