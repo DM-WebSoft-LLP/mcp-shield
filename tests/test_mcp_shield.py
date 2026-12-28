@@ -109,3 +109,15 @@ def test_report_summarizes_audit(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "records          3" in out
     assert "flagged results  1" in out
+
+
+def test_audit_counts_and_jsonl():
+    import json
+
+    gw, server = _gw(), _server()
+    gw.call(_req("get_weather", city="Dubai"), server)
+    gw.call(_req("send_email", to="x@y.com"), server)   # denied
+    counts = gw.audit.counts()
+    assert counts.get("allow", 0) >= 1 and counts.get("deny", 0) >= 1
+    for line in gw.audit.to_jsonl().strip().split("\n"):
+        json.loads(line)  # each line is valid JSON

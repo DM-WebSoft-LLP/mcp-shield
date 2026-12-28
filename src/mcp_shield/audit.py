@@ -28,6 +28,18 @@ class AuditLog:
             self._sink.flush()
         return rec
 
+    def counts(self) -> dict:
+        """Decision counts across the recorded log, e.g. {'allow': 3, 'deny': 1}."""
+        out: dict = {}
+        for r in self.records:
+            key = r.decision or "(none)"
+            out[key] = out.get(key, 0) + 1
+        return out
+
+    def to_jsonl(self) -> str:
+        """The whole audit log as newline-delimited JSON."""
+        return "".join(json.dumps(r.as_dict()) + "\n" for r in self.records)
+
     def table(self) -> str:
         rows = ["  #  dir  method/tool                 decision   note"]
         for r in self.records:
